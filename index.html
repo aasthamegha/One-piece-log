@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b3f">
+<link rel="manifest" href="manifest.json">
+<title>Grand Line — Episode Log</title>
+<style>
+:root{color-scheme:dark;--bg:#081923;--panel:#102b3f;--gold:#f4c45e;--cream:#fff4d6;--muted:#aec0c8;--red:#d95d45}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1a4255,#081923 65%);font-family:system-ui,-apple-system,sans-serif;color:var(--cream);min-height:100vh;padding:22px 16px 40px}
+main{max-width:520px;margin:auto}.top{text-align:center;padding:12px 0 20px}.flag{font-size:38px}.eyebrow{letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-size:11px;font-weight:800}.title{font-family:Georgia,serif;font-size:34px;margin:6px 0}.sub{color:var(--muted);font-size:13px}
+.card{background:rgba(16,43,63,.94);border:1px solid #31566a;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0005}
+.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700}
+.number{font-size:64px;line-height:1.15;font-weight:850;color:var(--gold);font-variant-numeric:tabular-nums}
+.next{font-size:14px;color:var(--muted);margin:3px 0 18px}
+button{border:0;border-radius:13px;padding:14px 16px;font-size:15px;font-weight:800;cursor:pointer}
+.primary{background:var(--gold);color:#182a32;width:100%}.secondary{background:#24485c;color:var(--cream)}
+.row{display:flex;gap:10px}.row button{flex:1}
+.track{height:10px;background:#29495a;border-radius:20px;overflow:hidden;margin:12px 0 6px}.fill{height:100%;width:0;background:linear-gradient(90deg,#e5a943,#ffe39a);border-radius:20px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #416274;background:#081923;color:var(--cream);font-size:16px;margin:8px 0 12px}
+.entry{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #31566a;font-size:14px}.entry:last-child{border:0}.date{color:var(--muted);font-size:12px}
+.small{color:var(--muted);font-size:12px;line-height:1.5}.danger{color:#ffb4a5}.footer{text-align:center;color:#8fa8b4;font-size:11px;margin-top:24px}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="flag">☠️</div><div class="eyebrow">Your personal anime log</div><h1 class="title">Grand Line Logbook</h1><div class="sub">Keep your next adventure in sight.</div></header>
+<section class="card">
+<div class="label">Last episode watched</div><div class="number" id="current">4</div><div class="next" id="next">Next up: Episode 5</div>
+<button class="primary" id="watched">✓ Mark next episode watched</button>
+<div class="row" style="margin-top:10px"><button class="secondary" id="undo">Undo last</button><button class="secondary" id="edit">Edit number</button></div>
+</section>
+<section class="card">
+<div class="label">Your voyage</div><div class="meta"><span id="watchedCount">4 episodes logged</span><span id="percent">—</span></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<div class="small">Progress is based on a 1,000-episode milestone. You can keep logging beyond it.</div>
+</section>
+<section class="card">
+<div class="label">Recent watch log</div><div id="history"></div>
+<div class="small" style="margin-top:10px">This tracker saves progress on this device in this browser.</div>
+</section>
+<div class="footer">Made for your Grand Line journey • Your data stays in this browser</div>
+</main>
+<script>
+const KEY='grand-line-log-v1';
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!state||!Number.isInteger(state.current)||state.current<0)state={current:4,history:[{episode:4,date:new Date().toISOString()}]};
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function render(){
+ document.getElementById('current').textContent=state.current;
+ document.getElementById('next').textContent='Next up: Episode '+(state.current+1);
+ document.getElementById('watchedCount').textContent=state.current+' episodes logged';
+ const p=Math.min(100,state.current/1000*100);
+ document.getElementById('percent').textContent=p.toFixed(1)+'%';
+ document.getElementById('fill').style.width=p+'%';
+ const h=document.getElementById('history');h.innerHTML='';
+ [...state.history].slice(-8).reverse().forEach(x=>{
+  const d=new Date(x.date);const row=document.createElement('div');row.className='entry';
+  const a=document.createElement('strong');a.textContent='Episode '+x.episode;
+  const b=document.createElement('span');b.className='date';b.textContent=d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  row.append(a,b);h.append(row);
+ });
+}
+document.getElementById('watched').onclick=()=>{state.current++;state.history.push({episode:state.current,date:new Date().toISOString()});save()};
+document.getElementById('undo').onclick=()=>{if(state.current<=0)return;state.history.pop();state.current=state.history.length?state.history[state.history.length-1].episode:0;save()};
+document.getElementById('edit').onclick=()=>{const n=prompt('Enter the last episode you finished:',state.current);if(n===null)return;const v=Number(n);if(!Number.isInteger(v)||v<0){alert('Please enter a whole number 0 or higher.');return}state.current=v;state.history=[{episode:v,date:new Date().toISOString()}];save()};
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>

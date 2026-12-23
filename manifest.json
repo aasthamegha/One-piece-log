@@ -1,0 +1,9 @@
+{
+  "name": "Grand Line Episode Log",
+  "short_name": "One Piece Log",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#081923",
+  "theme_color": "#102b3f",
+  "icons": []
+}
